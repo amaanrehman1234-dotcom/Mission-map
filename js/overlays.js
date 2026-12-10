@@ -8,7 +8,7 @@ const okImg = (u) => { try { const x = new URL(u); return /(^|\.)toronto\.ca$/.t
 const tile = (c, d) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="${C.ground}" stroke="${c}" stroke-width="2"/>${d}</svg>`;
 const ICON = { 'ov-cams': tile(C.fg, `<path fill="${C.fg}" d="M5.5 8.5h8v7h-8zM13.5 11l5-2.5v7l-5-2.5z"/>`), 'ov-rlc': tile(C.dim, `<g fill="${C.dim}"><circle cx="12" cy="6.5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="17.5" r="2"/></g>`) }; // camera vs traffic light: shape, not hue
 export const LAYERS = {
-  cams: { id: 3, min: 12, f: 'MAINROAD,CROSSROAD,IMAGEURL', name: (p) => [p.MAINROAD, p.CROSSROAD].map(tc).filter(Boolean).join(' & ') },
+  cams: { id: 3, min: 13, f: 'MAINROAD,CROSSROAD,IMAGEURL', name: (p) => [p.MAINROAD, p.CROSSROAD].map(tc).filter(Boolean).join(' & ') },
   rlc: { id: 25, min: 13, f: 'NAME', name: (p) => p.NAME || 'Red-light camera' },
   closures: { id: 77, min: 11, f: 'CLOSURE_LOCATION,MAIN_ROAD,START_DATE,END_DATE', name: (p) => p.CLOSURE_LOCATION || p.MAIN_ROAD || 'Road closure' },
 };
@@ -69,7 +69,7 @@ export function init(map, deps = {}) {
   const refresh = async () => {
     const bb = bbox(map), z = map.getZoom();
     await Promise.all(['cams', 'rlc', 'closures'].filter((k) => on[k] && z >= LAYERS[k].min).map(async (k) => {
-      try { data[k] = await load(k, bb); map.getSource(`ov-${k}`)?.setData(data[k]); } catch { /* offline/5xx: keep last data */ }
+      try { const d = await load(k, bb); if (d !== data[k]) map.getSource(`ov-${k}`)?.setData(data[k] = d); } catch { /* offline/5xx: keep last data */ }
     }));
   };
   const tr = () => set(['flow', 'inc'], trafficState(key, wantTr).on);

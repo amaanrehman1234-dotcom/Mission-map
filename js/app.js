@@ -43,20 +43,16 @@ const card = routecard.init($('hud'), {
   onClose: () => bus.emit('dest:clear'), handoff: (d) => route.handoffUrl(here(), d.lonlat), hasKey: () => !!S.get().tomtomKey, traffic: pref,
 });
 navhud.init($('hud'), { onEnd: () => navRun?.end(), onRecenter: () => { nm.setFollow(true); nm.setNavCamera(true, hd); }, onMute: (on) => voice.setMute(on) });
-// Extra controls the HUD has no slot for (reuse .ctl: hidden in NAV mode and under sheets).
-const ab = Object.assign(document.createElement('div'), { className: 'ctl ctl--top' });
-const btn = (t, fn) => { const b = Object.assign(document.createElement('button'), { type: 'button', textContent: t, onclick: fn }); ab.append(b); return b; };
-btn('Go to', () => hud.showSearch({ dest: true }));
-const allow = btn('Allow location', () => start_()), cmp = btn('Enable compass', async () => { if (await loc.requestCompass()) cmp.hidden = true; else hud.toast('Compass off'); });
-const rc = btn('Reconnect Google', () => auth.signIn('none'));
-const tb = btn('Traffic', () => (ov.state().disabled ? hud.showSettings() : bus.emit('traffic:toggle', { on: !ov.state().on })));
-const toggle = (label, set) => { const b = btn(label, () => { const v = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', v); set(v); }); b.setAttribute('aria-pressed', 'true'); set(true); };
-toggle('Cams', (v) => ov.setCams(v)); toggle('Closures', (v) => ov.setClosures(v)); // default ON
-const syncTr = () => { const t = ov.state(); tb.textContent = t.label; tb.setAttribute('aria-pressed', t.on); };
+// More-sheet toggles (Cams/Closures default ON; Traffic is key-aware and may open Settings)
+hud.addMore('Cams', 'camera', (v) => ov.setCams(v), true); hud.addMore('Closures', 'ban', (v) => ov.setClosures(v), true); ov.setCams(true); ov.setClosures(true);
+const tb = hud.addMore('Traffic', 'traffic', (v) => (ov.state().disabled ? hud.showSettings() : bus.emit('traffic:toggle', { on: v })), false);
+const syncTr = () => tb.setAttribute('aria-pressed', ov.state().on);
 const tr = (on) => { ov.setTraffic(on); syncTr(); }; // false when no key
-cmp.hidden = !globalThis.DeviceOrientationEvent; $('hud').append(ab);
-const banner = () => { rc.hidden = !(cid() && (authState() === 'expired' || rej)); };
-function start_() { if (!started) { started = true; allow.hidden = true; loc.start({ decl: CFG.DECL }); } } // tap only (F17.1)
+const nudge = hud.nudge, compass = typeof globalThis.DeviceOrientationEvent?.requestPermission === 'function';
+const askCompass = () => nudge('cmp', started && compass && 'Enable compass', async () => { if (await loc.requestCompass()) nudge('cmp'); else hud.toast('Compass off'); });
+nudge('loc', 'Allow location', () => start_());
+const banner = () => nudge('rc', cid() && (authState() === 'expired' || rej) && 'Reconnect Google', () => auth.signIn('none'));
+function start_() { if (!started) { started = true; nudge('loc'); askCompass(); loc.start({ decl: CFG.DECL }); } } // tap only (F17.1)
 function apply() {
   const c = missions.classify(events, places, Date.now(), coords), at = here();
   for (const k of ['main', 'side', 'places']) c[k] = missions.sortByDistance(c[k], at);
@@ -124,6 +120,5 @@ for (const n of ['online', 'offline']) addEventListener(n, () => refresh());
 setInterval(refresh, 10 * 6e4);
 syncTr();
 if (/access_token|error=/.test(hash) && !auth.handleReturn(hash) && hash.includes('access_token')) hud.toast('Sign-in failed');
-if (!S.get().tomtomKey) hud.showSettings(); // first run
 apply(); banner(); refresh();
 if ('serviceWorker' in navigator) { const sw = navigator.serviceWorker, had = !!sw.controller; let r = false; sw.register('sw.js', { updateViaCache: 'none' }).catch(() => {}); sw.addEventListener('controllerchange', () => { if (had && !r) { r = true; location.reload(); } }); }

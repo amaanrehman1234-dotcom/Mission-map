@@ -5,14 +5,15 @@
 import { on } from './bus.js';
 import { icon } from './maneuvers.js';
 import { fmtTime, fmtDist } from './hud.js';
+import { fmtDur, km } from './routecard.js';
 export const turnDist = (m) => fmtDist(m).split(' ');
-export const left = ({ remS, remM }) => [String(Math.max(1, Math.ceil(remS / 60))), (remM / 1000).toFixed(1)];
+export const left = ({ remS, remM }) => [fmtDur(remS), km(remM)];
 export const onTime = (d) => (d > 0 ? `+${Math.round(d)} min` : 'On time');
 const $ = (t, c, x, a) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; for (const k in a) e.setAttribute(k, a[k]); return e; };
 const ic = (n) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS('http://www.w3.org/2000/svg', 'use');
   s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true'); u.setAttribute('href', `#i-${n}`); s.append(u); return s; };
 const SPK = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 010 6M19.5 6.5a8 8 0 010 11"/></svg>';
-const dat = (c, n, u) => { const d = $('p', `nv-d ${c}`), v = $('b', '', n); d.append(v, $('span', '', u)); return [d, v]; };
+const dat = (c) => { const d = $('p', `nv-d ${c}`, '--'); return [d, d]; };
 
 export function init(root, h = {}) {
   let dest = null, armed = 0, held = 0, auto = 0;
@@ -22,7 +23,7 @@ export function init(root, h = {}) {
   const lanes = $('div', 'nv-lanes', null, { role: 'img', 'aria-label': 'Lane guidance' }), rr = $('p', 'nv-rr', 'REROUTING', { role: 'status' }), top = $('div', 'nv-top');
   lanes.hidden = rr.hidden = true; top.append(tile, lanes, rr);
   const bar = $('footer', 'nv-bar'), data = $('div', 'nv-data');
-  const [aD, aV] = dat('nv-arr', '--', ''), [mD, mV] = dat('', '--', 'min'), [kD, kV] = dat('', '--', 'km');
+  const [aD, aV] = dat('nv-arr'), [mD, mV] = dat(''), [kD, kV] = dat('');
   data.append(aD, mD, kD);
   const cb = (c, l, fn, ...k) => { const b = $('button', `nv-btn ${c}`, null, { type: 'button' }); b.append(...k, $('span', '', l)); b.onclick = fn; return b; };
   const rec = cb('', 'Recenter', () => h.onRecenter?.(), ic('recenter')), mute = cb('', 'Mute', () => h.onMute?.(mute.getAttribute('aria-pressed') !== 'true'));

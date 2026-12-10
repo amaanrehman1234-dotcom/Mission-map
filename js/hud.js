@@ -1,4 +1,4 @@
-// HUD: legend, top bar, controls, sheet (card/list/search/settings), toast, street tag. DOM via textContent only.
+// HUD: top bar, legend chip, bottom dock + More sheet, nudge, sheet (card/list/search/settings), toast, street tag. DOM via textContent only.
 // h callbacks (all optional): onLayer(kind,on) onOther() onRecenter() on3D(on) onTour() onRoute(m) onClose()
 //  onSearch(q)->[{name,addr,lonlat,dist?}] onPick(cb(lonlat)) onSavePlace({name,lonlat,cat}) onDest(r)
 //  getSettings() setSettings(patch) testKey()->{ok,status} authState()->'in'|'out'|'expired' signIn() signOut() clearAll()
@@ -27,31 +27,48 @@ export const range = (s, e, allDay) => { const d = new Date(s); if (allDay) retu
 export function initHUD(root, h = {}) {
   const call = (k, ...a) => h[k]?.(...a), nums = {}, btns = {}, flip = (b) => { const o = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', o); return o; };
   const clock = $('span'), chip = $('span', 'chip'), cnt = $('span', 'cnt', '0 / 0'), tag = $('div', 'tag'), tip = $('div', 'toast', null, { role: 'status' });
-  const sheet = $('section', 'sheet', null, { role: 'dialog', tabindex: '-1' });
-  chip.hidden = tag.hidden = tip.hidden = sheet.hidden = true;
+  const sheet = $('section', 'sheet', null, { role: 'dialog', tabindex: '-1' }), more = $('div', 'more'), nud = $('div', 'nudge');
+  chip.hidden = tag.hidden = tip.hidden = sheet.hidden = more.hidden = nud.hidden = true;
   const tick = () => { clock.textContent = fmtTime(Date.now()); }; tick(); setInterval(tick, 15000);
   const lf = $('div', 'lf'); lf.append(clock, chip);
   const top = $('header', 'top'); top.append(lf, $('span', 'mid', 'MAP'), cnt);
   const legend = $('nav', 'legend', null, { 'aria-label': 'Layers' });
+  legend.hidden = true;
   for (const [k, i, l] of [['main', 'star', 'Main missions'], ['side', 'flag', 'Side missions'], ['other', 'dots', 'Other'], ['places', 'bookmark', 'Your places']]) {
     nums[k] = $('b', '', 0);
     const b = btn('row', null, () => k === 'other' ? call('onOther') : call('onLayer', k, flip(b)), ic(i), $('span', '', l), nums[k]);
     if (k !== 'other') b.setAttribute('aria-pressed', 'true');
     legend.append(b);
   }
-  const tl = $('div', 'tl'); tl.append(legend, btn('plus', null, () => act.add(), ic('plus'))); tl.lastChild.setAttribute('aria-label', 'Add location');
+  const shut = (keep) => { for (const [el, b] of [[legend, lgb], [more, btns.more]]) if (el !== keep) { el.hidden = true; b.setAttribute('aria-expanded', 'false'); } };
+  const pop = (el, b) => { const o = el.hidden; shut(el); el.hidden = !o; b.setAttribute('aria-expanded', o); };
+  const lgb = btn('lgb', null, () => pop(legend, lgb), ic('layers')); lgb.setAttribute('aria-label', 'Legend'); lgb.setAttribute('aria-expanded', 'false');
+  // Prompts (location, compass, Google): one slim dismissible bar, first live one wins. nudge(key, text|falsy, fn)
+  const nudges = new Map(), gone = new Set();
+  const showNudge = () => { const k = [...nudges.keys()].reverse().find((q) => !gone.has(q)); nud.hidden = !k; if (!k) return;
+    const x = btn('', null, () => { gone.add(k); showNudge(); }, ic('x')); x.setAttribute('aria-label', 'Dismiss');
+    nud.replaceChildren(btn('go', nudges.get(k).t, nudges.get(k).fn), x); };
+  const nudge = (k, t, fn) => { t ? nudges.set(k, { t, fn }) : nudges.delete(k); showNudge(); };
+  const tl = $('div', 'tl'); tl.append(nud, lgb, legend);
   const act = {
     add: () => showSearch(), recenter: () => call('onRecenter'), tour: () => call('onTour'), settings: () => showSettings(), esc: () => close(),
-    view: () => call('on3D', flip(btns.view)),
+    view: () => call('on3D', flip(btns.view)), goto: () => showSearch({ dest: true }), more: () => pop(more, btns.more),
   };
-  const ctl = $('div', 'ctl');
-  for (const [k, l, i, key] of [['add', 'Add location', 'plus', 'P'], ['recenter', 'Recenter', 'recenter', 'R'], ['view', '3D view', 'cube', 'V'], ['tour', 'Tour', 'play', 'T'], ['settings', 'Settings', 'gear', 'S']]) {
-    const bub = $('span', 'key'); bub.append($('kbd', '', key), ic(i));
-    btns[k] = btn('', null, act[k], $('span', '', l), bub);
+  const dock = $('nav', 'dock', null, { 'aria-label': 'Map controls' });
+  for (const [k, l, i] of [['goto', 'Go to', 'search'], ['recenter', 'Recenter', 'recenter'], ['view', '3D', 'cube'], ['more', 'More', 'dots']]) {
+    const bub = $('span', 'dk'); bub.append(ic(i));
+    btns[k] = btn('', null, act[k], bub, $('span', '', l));
     if (k === 'view') btns[k].setAttribute('aria-pressed', 'false');
-    ctl.append(btns[k]);
+    if (k === 'more') btns[k].setAttribute('aria-expanded', 'false');
+    dock.append(btns[k]);
   }
-  root.replaceChildren(top, tl, ctl, tag, sheet, tip);
+  // More sheet: built-ins here, app adds toggles before Settings. on != null = toggle (stays open, aria-pressed shows ON/OFF).
+  const row = (l, i, fn, on) => { const b = btn('row', null, () => { if (on == null) { shut(); fn(); } else fn(flip(b)); }, ic(i), $('span', '', l));
+    if (on != null) b.setAttribute('aria-pressed', on); return b; };
+  const last = row('Settings', 'gear', act.settings);
+  more.append(row('Add location', 'plus', act.add), row('Tour', 'play', act.tour), last);
+  const addMore = (l, i, fn, on) => { const b = row(l, i, fn, on); more.insertBefore(b, last); return b; };
+  root.replaceChildren(top, tl, dock, more, tag, sheet, tip);
   on('follow:change', (d) => btns.recenter.classList.toggle('alert', !d.on));
   on('ui:mode', (d) => { root.dataset.mode = d.mode; });
   on('auth:change', () => refreshAuth?.());
@@ -59,13 +76,13 @@ export function initHUD(root, h = {}) {
 
   let prev, refreshAuth, tt, stop;
   function open(title, ...nodes) {
-    if (sheet.hidden) prev = document.activeElement;
+    shut(); if (sheet.hidden) prev = document.activeElement;
     const x = btn('', null, close, ic('x')); x.setAttribute('aria-label', 'Close');
     const hd = $('div', 'sh'); hd.append($('h2', '', title), x);
     sheet.replaceChildren(hd, ...nodes.filter(Boolean)); sheet.setAttribute('aria-label', title); sheet.hidden = false; sheet.focus();
   }
   function close() {
-    if (sheet.hidden) return;
+    shut(); if (sheet.hidden) return;
     sheet.hidden = true; sheet.replaceChildren(); refreshAuth = null; stop?.(); stop = null; prev?.isConnected && prev.focus(); call('onClose');
   }
   const toast = (s) => { tip.textContent = s; tip.hidden = false; clearTimeout(tt); tt = setTimeout(() => { tip.hidden = true; }, 3200); };
@@ -142,6 +159,6 @@ export function initHUD(root, h = {}) {
     setTour: (i, n) => { cnt.textContent = `${i} / ${n}`; },
     setStreet: (n) => { tag.textContent = n || ''; tag.hidden = !n; },
     setOffline: (v) => { chip.hidden = !v; chip.textContent = v === 'stale' ? 'Stale' : 'Offline'; },
-    showCard, showList, showSearch, showSettings, toast, close,
+    showCard, showList, showSearch, showSettings, toast, close, nudge, addMore,
   };
 }
