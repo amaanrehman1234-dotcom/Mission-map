@@ -17,6 +17,7 @@
 }
 @media (prefers-reduced-transparency:reduce){:root{--panel:var(--ground)}}
 *{box-sizing:border-box}
+button{font-family:inherit;font-size:var(--fs-17);font-weight:inherit;color:inherit}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--ground);color:var(--text);font-family:var(--ui);font-weight:500;font-size:var(--fs-17);line-height:1.4;-webkit-text-size-adjust:100%;overscroll-behavior:none}
 ::selection{background:var(--accent);color:var(--ground)}
@@ -25,7 +26,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--ground);color:va
 .nojs{position:fixed;inset:0;margin:0;padding:var(--s5)}
 .i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #map{position:fixed;inset:0;height:100dvh;touch-action:none}
-.maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{padding-bottom:calc(var(--sab) + 80px)}
+.maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{padding-bottom:calc(var(--sab) + 92px)}
 #hud{position:fixed;inset:0;height:100dvh;pointer-events:none;z-index:5}
 #hud :is(button,input,a,.legend,.more,.nudge,.sheet,.tag,.toast){pointer-events:auto}
 /* HUD chrome: map is the hero; dark glass only at the edges. Accent stays on map pins. */
@@ -65,10 +66,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--ground);color:va
 .sheet{position:absolute;left:var(--ml);right:var(--mr);bottom:var(--bot);max-height:72dvh;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--hair) transparent;padding:var(--s4);background:var(--panel);border:1px solid var(--hair);border-radius:var(--r1);box-shadow:var(--shadow);z-index:3;animation:up var(--d-sheet) var(--ease)}
 .sh{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
 .sh h2{margin:0;font-family:var(--display);font-weight:700;font-size:var(--fs-28);line-height:1.1}
-.sh button{width:44px;display:grid;place-items:center;background:none}
+.sh button{width:44px;min-height:44px;display:grid;place-items:center;background:none;border:0;color:var(--text)}
 .meta{margin:0 0 var(--s1);color:var(--text-dim)}
 .acts{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s4)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);padding:0 var(--s4);text-decoration:none}
+.btn{background:none;color:var(--text);border:1px solid var(--edge);display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);padding:0 var(--s4);text-decoration:none}
 .btn--primary{background:var(--accent);border-color:var(--accent);color:var(--ground)}
 .btn--danger{border-color:var(--danger);color:var(--danger)}
 .btn:disabled{opacity:.4}
@@ -100,9 +101,11 @@ input:focus-visible{border-color:var(--accent)}
 .picks{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s1);margin:var(--s3) 0}
 .pick{display:grid;justify-items:center;gap:2px;min-height:64px;padding:var(--s1) 0;background:none;border:2px solid transparent;border-radius:var(--r2);color:var(--text-dim);font-family:var(--display);font-weight:600;font-size:var(--fs-12);letter-spacing:.02em;text-transform:uppercase}
 .pick[aria-pressed=true]{border-color:var(--text);color:var(--text);background:var(--hair)}
-/* Attribution stays visible (OSMF) but compact: one 12px line on the panel */
-.maplibregl-ctrl.maplibregl-ctrl-attrib{background:var(--panel);color:var(--text-dim);font-family:var(--display);font-weight:600;font-size:12px;letter-spacing:.02em;line-height:1.5;padding:0 var(--s2);border-radius:var(--r1) 0 0 0}
+/* Attribution (OSMF): compact (i) button, bottom-right above the dock; expands on tap */
+.maplibregl-ctrl.maplibregl-ctrl-attrib{background:var(--panel);color:var(--text-dim);font-family:var(--display);font-weight:600;font-size:12px;letter-spacing:.02em;border-radius:var(--r1)}
 .maplibregl-ctrl-attrib a{color:var(--text)}
+.maplibregl-ctrl-attrib-button{filter:invert(1)}
+body:has(.sheet:not([hidden])) .maplibregl-ctrl-bottom-right{visibility:hidden}
 /* Motion: sheet travels, reduced-motion fades only */
 @keyframes up{from{opacity:0;transform:translateY(24px)}}
 @keyframes fade{from{opacity:0}}

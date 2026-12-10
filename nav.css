@@ -7,9 +7,9 @@
 .rc-eta{margin:0;font-family:var(--display);font-weight:700;font-size:var(--fs-56);line-height:1;font-variant-numeric:tabular-nums}
 .rc-main .meta{margin:var(--s1) 0 0;font-size:var(--fs-14)}
 .rc-main .is-slow{color:var(--warn);font-weight:600}
-.rc-nokey{min-height:44px;padding:0;background:none;border:0;color:var(--text-dim);font-size:var(--fs-14);text-decoration:underline;text-underline-offset:3px}
+.rc-nokey{min-height:32px;padding:0;background:none;border:0;color:var(--text-dim);font-size:var(--fs-12)}
 .rc-err{margin:0 0 var(--s3);color:var(--danger);font-weight:600}
-.rc-go{width:100%;min-height:56px;margin-top:var(--s3);font-size:var(--fs-28)}
+.rc-go{width:100%;min-height:56px;margin-top:var(--s3);font-family:var(--display);font-weight:700;font-size:var(--fs-28);letter-spacing:.08em;text-transform:uppercase}
 .rc .li{min-height:44px;padding:0;font-size:var(--fs-14);color:var(--text-dim)}
 .rc-big{width:100%;min-height:56px;margin-top:var(--s2)}
 .btn[aria-disabled=true]{opacity:.4;pointer-events:none}

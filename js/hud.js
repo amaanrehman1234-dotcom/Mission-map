@@ -85,7 +85,7 @@ export function initHUD(root, h = {}) {
     shut(); if (sheet.hidden) return;
     sheet.hidden = true; sheet.replaceChildren(); refreshAuth = null; stop?.(); stop = null; prev?.isConnected && prev.focus(); call('onClose');
   }
-  const toast = (s) => { tip.textContent = s; tip.hidden = false; clearTimeout(tt); tt = setTimeout(() => { tip.hidden = true; }, 3200); };
+  const toast = (s) => { tip.textContent = s; tip.hidden = false; clearTimeout(tt); tt = setTimeout(() => { tip.hidden = true; }, 3000); };
   const rows = (items, tap) => { const ul = $('div', 'list');
     for (const it of items) { const t = $('span'); t.append($('span', '', it.title ?? it.name), ...[it.sub ?? it.addr].filter(Boolean).map((s) => $('small', '', s)));
       const r = btn('li', null, () => tap(it, r), t); if (it.dist != null) r.append($('b', '', tap.eta ? fmtEta(it.dist) : fmtDist(it.dist))); ul.append(r); }

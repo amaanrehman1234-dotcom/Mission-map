@@ -19,8 +19,9 @@ export function createMap(el, home) {
   const fix = lastFix();
   const map = new globalThis.maplibregl.Map({
     container: el, style: new URL('./mapstyle.json', import.meta.url).href,
-    center: fix || ll(home), zoom: fix ? 15 : home.zoom || 11, maxPitch: 70, pixelRatio: Math.min(devicePixelRatio || 1, 2), fadeDuration: 0, canvasContextAttributes: { antialias: false }, attributionControl: { compact: false },
+    center: fix || ll(home), zoom: fix ? 15 : home.zoom || 11, maxPitch: 70, pixelRatio: Math.min(devicePixelRatio || 1, 2), fadeDuration: 0, canvasContextAttributes: { antialias: false }, attributionControl: { compact: true },
   });
+  map.once('load', () => map.getContainer().querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show')); // start as the collapsed (i)
   const cb = {}, sets = { m: [], p: [] }, imgs = new Map(), loaded = new Promise(r => map.once('load', r)), dpr = Math.min(3, Math.round(globalThis.devicePixelRatio) || 1);
   let sel = null, d3 = false, lp = false, byId = new Map(), cur = FC([]), last = '', ver = 0, queued = false;
 
