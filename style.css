@@ -5,8 +5,8 @@
 @font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(vendor/fonts/barlow-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(vendor/fonts/barlow-latin-600-normal.woff2) format("woff2")}
 :root{
---ground:#0B0F14;--panel:rgba(11,15,20,.96);--hair:rgba(255,255,255,.14);--text:#F4F6F8;--text-dim:#A9B3BF;--white:#FFFFFF;
---accent:#F0599B;--route:#2478EA;--ok:#1C8456;--warn:#F5A623;--danger:#FF5A5F;
+--ground:#0B0F14;--panel:rgba(11,15,20,.96);--hair:rgba(255,255,255,.14);--edge:rgba(255,255,255,.4);--text:#F4F6F8;--text-dim:#A9B3BF;--white:#FFFFFF;
+--accent:#F0599B;--route:#B77CFF;--ok:#1C8456;--warn:#F5A623;--danger:#FF5A5F;
 --t-free:#2FBF71;--t-slow:#F5A623;--t-heavy:#E5484D;--t-closed:#7A1F2B;
 --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--ui:Barlow,system-ui,sans-serif;--mono:ui-monospace,Menlo,monospace;
 --fs-12:.75rem;--fs-14:.875rem;--fs-17:1.0625rem;--fs-20:1.25rem;--fs-28:1.75rem;--fs-40:2.5rem;--fs-56:3.5rem;--fs-72:4.5rem;
@@ -62,6 +62,7 @@ kbd{font-family:inherit;font-size:var(--fs-14)}
 @media (max-height:700px){#hud:has(.sheet:not([hidden])) .tl{visibility:hidden}}
 /* Sheet (card, lists, search, settings) */
 .sheet{position:absolute;left:var(--ml);right:var(--mr);bottom:var(--bot);max-height:72dvh;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--hair) transparent;padding:var(--s4);background:var(--panel);border:1px solid var(--hair);border-radius:var(--r3);box-shadow:var(--shadow);z-index:3;animation:up var(--d-sheet) var(--ease)}
+.legend,.sheet,.toast,.ctl button{border-color:var(--edge)}
 .sh{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
 .sh h2{margin:0;font-family:var(--display);font-weight:700;font-size:var(--fs-28);line-height:1.1}
 .sh button{width:44px;display:grid;place-items:center;background:none}
@@ -102,7 +103,7 @@ input:focus-visible{border-color:var(--accent)}
 .pin--icon .i{width:20px;height:20px}
 .user-arrow{width:32px;height:32px;color:var(--accent);filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
 .user-arrow .i{width:100%;height:100%;fill:currentColor;stroke:var(--ground);stroke-width:2}
-.sel-ring{width:48px;height:48px;border:3px dashed var(--ground);border-radius:50%;pointer-events:none}
+.sel-ring{width:48px;height:48px;border:3px dashed var(--text);border-radius:50%;pointer-events:none}
 /* Attribution stays visible (OSMF) but compact: one 12px line on the panel */
 .maplibregl-ctrl.maplibregl-ctrl-attrib{background:var(--panel);color:var(--text-dim);font-family:var(--display);font-weight:600;font-size:12px;letter-spacing:.02em;line-height:1.5;padding:0 var(--s2);border-radius:var(--r1) 0 0 0}
 .maplibregl-ctrl-attrib a{color:var(--text)}

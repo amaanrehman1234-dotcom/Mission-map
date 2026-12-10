@@ -2,7 +2,7 @@
 // init(root,h) h (all optional): onStart(route,dest) onRetry() onSettings() onSelect(route) onClose() onTraffic(on)
 //   handoff(dest)->url (transit) hasKey()->bool traffic()->bool now()->ms
 // Bus in: dest:set->open, route:result->setRoutes, dest:clear->close, traffic:toggle. Out: route:select, traffic:toggle.
-// setRoutes(null)=loading; setRoutes(all)={drive,walk}; setRoutes(null,{code})=error ('nokey' -> key CTA).
+// setRoutes(null)=loading; setRoutes(all)={drive,walk}; setRoutes(null,{code})=error. No key: routes still show; drive tab gets a muted 'Add TomTom key' line.
 import { on, emit } from './bus.js';
 import { fmtTime } from './hud.js';
 export const TABS = [['drive', 'Drive'], ['walk', 'Walk'], ['transit', 'Transit']];
@@ -10,7 +10,7 @@ export const mins = (s) => Math.max(1, Math.round(s / 60));
 export const km = (m) => `${(m / 1000).toFixed(1)} km`;
 export const trafficText = (r) => (r.dur - r.base >= 120 ? `+${mins(r.dur - r.base)} min traffic` : 'No delay');
 const errText = (e) => (e.status === 401 || e.status === 403 ? 'Key rejected or domain not whitelisted.' : e.status === 429 ? 'Quota used up.' : MSG[e.code] || 'Could not get a route.');
-const MSG = { cap: 'TomTom daily limit reached. Try tomorrow.', upstream: 'Routing is unavailable right now.', net: 'No network.' };
+const MSG = { cap: 'Routing limit reached. Try later.', upstream: 'Routing is unavailable right now.', net: 'No network.' };
 const $ = (t, c, x, a) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; for (const k in a) e.setAttribute(k, a[k]); return e; };
 const ic = (n) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS('http://www.w3.org/2000/svg', 'use');
   s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true'); u.setAttribute('href', `#i-${n}`); s.append(u); return s; };
@@ -29,7 +29,7 @@ export function init(root, h = {}) {
   traf.append(ic('traffic'), $('span', '', 'Traffic'));
   const go = btn('btn btn--primary rc-go', 'START', () => { const r = cur(); if (r) h.onStart?.(r, S.dest); });
   const foot = $('div', 'rc-foot'); foot.append(traf, go);
-  card.append(hd, tabs, body, foot, $('p', 'rc-attr', '© TomTom'));
+  const attr = $('p', 'rc-attr'); card.append(hd, tabs, body, foot, attr);
   card.hidden = true; root.append(card);
   const isTraf = () => traf.getAttribute('aria-pressed') === 'true', setTraf = (v) => traf.setAttribute('aria-pressed', !!v);
   const list = () => S.all?.[S.tab] || [], cur = () => list()[S.sel[S.tab]];
@@ -43,7 +43,7 @@ export function init(root, h = {}) {
     const r = cur(), fast = Math.min(...list().map((q) => q.dur)), f = $('div', 'rc-main');
     const eta = $('p', 'rc-eta', `${mins(r.dur)} min`), meta = $('p', 'meta', `${km(r.len)} · Arrive ${fmtTime(now() + r.dur * 1000)}`);
     f.append(eta, meta);
-    if (S.tab === 'drive') f.append($('p', 'rc-delay' + (r.dur - r.base >= 120 ? ' is-slow' : ''), trafficText(r)));
+    if (S.tab === 'drive') f.append(key() ? $('p', 'rc-delay' + (r.dur - r.base >= 120 ? ' is-slow' : ''), trafficText(r)) : btn('rc-nokey', 'No live traffic · Add TomTom key', () => h.onSettings?.()));
     const alts = $('div', 'list');
     list().forEach((q, i) => {
       if (i === S.sel[S.tab] || alts.children.length >= 2) return;
@@ -59,7 +59,6 @@ export function init(root, h = {}) {
       const u = h.handoff?.(S.dest); if (u) a.href = u; else a.setAttribute('aria-disabled', 'true');
       return [$('p', 'meta', 'Transit times open in your Maps app.'), a];
     }
-    if ((S.err?.code === 'nokey' && !S.err.status) || (!S.all && !key())) return [$('p', 'meta', 'Routing needs a TomTom key.'), btn('btn btn--primary rc-big', 'Add TomTom key', () => h.onSettings?.())];
     if (S.err) return [$('p', 'rc-err', errText(S.err), { role: 'alert' }), btn('btn rc-big', 'Retry', retry)];
     if (!S.all) return [$('div', 'rc-sk', null, { 'aria-busy': 'true', 'aria-label': 'Loading route' }), $('div', 'rc-sk rc-sk--s')];
     if (!cur()) return [$('p', 'meta', 'No route found.'), btn('btn rc-big', 'Retry', retry)];
@@ -68,6 +67,7 @@ export function init(root, h = {}) {
   function render() {
     for (const [k] of TABS) { tb[k].setAttribute('aria-selected', k === S.tab); tb[k].tabIndex = k === S.tab ? 0 : -1; }
     body.replaceChildren(...view());
+    attr.textContent = (cur()?.attr || []).join(' · ');
     go.hidden = traf.hidden = S.tab === 'transit';
     go.disabled = !cur(); traf.disabled = !key(); traf.hidden ||= S.tab !== 'drive';
   }

@@ -8,6 +8,7 @@
 .rc-main .meta{margin-top:var(--s1)}
 .rc-delay{margin:var(--s1) 0 0;color:var(--text-dim);font-weight:600;font-size:var(--fs-14)}
 .rc-delay.is-slow{color:var(--warn)}
+.rc-nokey{min-height:44px;padding:0;background:none;border:0;color:var(--text-dim);font-size:var(--fs-14);text-decoration:underline;text-underline-offset:3px}
 .rc-err{margin:0 0 var(--s3);color:var(--danger);font-weight:600}
 .rc-foot{display:flex;gap:var(--s2);margin-top:var(--s4)}
 .rc-go{flex:1;min-height:56px;font-size:var(--fs-20)}
