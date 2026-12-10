@@ -2,7 +2,7 @@
 
 A mobile web app that turns your Google Calendar into "missions" on a live map, then routes and navigates you to them turn by turn. No server, no backend, no account.
 
-**Live demo:** https://amaanrehman1234-dotcom.github.io/mission-map/
+**Live demo:** https://amaanrehman1234-dotcom.github.io/Mission-map/
 
 | Browse | Route | Navigate | Splash |
 |---|---|---|---|
@@ -89,7 +89,7 @@ You need two free credentials. Neither is committed anywhere; you paste them int
 3. Data access: add the scope `https://www.googleapis.com/auth/calendar.readonly`.
 4. Create an OAuth client ID of type Web application.
    - Authorized JavaScript origins: `https://<user>.github.io` and `http://localhost:8000`.
-   - Authorized redirect URIs: `https://<user>.github.io/mission-map/` and `http://localhost:8000/`.
+   - Authorized redirect URIs: `https://<user>.github.io/Mission-map/` and `http://localhost:8000/`.
 5. Copy the client ID only. Never create or commit a client secret.
 6. The first sign-in shows "Google hasn't verified this app". Choose Advanced, then continue.
 
