@@ -1,0 +1,63 @@
+/* Route card + nav HUD + lanes + arrival splash. Tokens from style.css :root only. */
+.rc-tabs{display:flex;gap:var(--s2);margin-bottom:var(--s3)}
+.rc-tab{flex:1;min-height:44px;background:none;border:1px solid var(--hair);border-radius:999px;color:var(--text-dim);font-family:var(--display);font-weight:700;font-size:var(--fs-14);letter-spacing:.02em;text-transform:uppercase;transition:transform var(--d-press) var(--ease),background var(--d-state) var(--ease)}
+.rc-tab[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--ground)}
+.rc-body{min-height:136px}
+.rc-main{margin-bottom:var(--s3)}
+.rc-eta{margin:0;font-family:var(--display);font-weight:700;font-size:var(--fs-40);line-height:1;font-variant-numeric:tabular-nums}
+.rc-main .meta{margin-top:var(--s1)}
+.rc-delay{margin:var(--s1) 0 0;color:var(--text-dim);font-weight:600;font-size:var(--fs-14)}
+.rc-delay.is-slow{color:var(--warn)}
+.rc-err{margin:0 0 var(--s3);color:var(--danger);font-weight:600}
+.rc-foot{display:flex;gap:var(--s2);margin-top:var(--s4)}
+.rc-go{flex:1;min-height:56px;font-size:var(--fs-20)}
+.rc-traf{min-height:56px;color:var(--text-dim)}
+.rc-traf[aria-pressed=true]{background:var(--hair);border-color:var(--accent);color:var(--accent)}
+.rc-big{width:100%;min-height:56px;margin-top:var(--s2)}
+.btn[aria-disabled=true]{opacity:.4;pointer-events:none}
+.rc-attr{margin:var(--s3) 0 0;color:var(--text-dim);font-size:var(--fs-12);text-align:right}
+.rc-sk{height:56px;margin-bottom:var(--s2);border-radius:var(--r2);background:var(--hair);animation:pulse 1.1s ease-in-out infinite alternate}
+.rc-sk--s{height:24px;width:60%}
+@keyframes pulse{to{opacity:.4}}
+/* NAV HUD */
+.nv{position:absolute;inset:0;z-index:2;pointer-events:none}
+.nv-top{position:absolute;top:calc(var(--sat) + var(--s2));left:var(--ml);right:var(--mr);display:flex;flex-direction:column;align-items:flex-start;gap:var(--s2)}
+.nv-tile{display:grid;grid-template-columns:72px 1fr;gap:var(--s4);width:100%;padding:var(--s3) var(--s4);background:var(--ground);border:2px solid var(--hair);border-radius:var(--r3);box-shadow:var(--shadow);color:var(--text)}
+.nv.is-off .nv-tile{border-color:var(--danger)}
+.nv.is-off .nv-ico{color:var(--danger)}
+.nv-ico{width:72px;height:72px}
+.nv-col{min-width:0}
+.nv-dist{display:flex;align-items:baseline;gap:var(--s2);margin:0;font-family:var(--display);font-weight:700;font-size:var(--fs-56);line-height:1;font-variant-numeric:tabular-nums}
+.nv-dist span{color:var(--text-dim);font-size:var(--fs-28)}
+.nv-st{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:1.15em;margin:var(--s1) 0 0;font-weight:600;font-size:1.5rem;line-height:1.15}
+.nv-then{margin:var(--s1) 0 0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--text-dim);font-size:var(--fs-17)}
+.nv-lanes{display:flex;gap:var(--s1);padding:var(--s1);background:var(--ground);border:1px solid var(--hair);border-radius:var(--r2)}
+.nv-lane{width:48px;height:48px;padding:var(--s1);border:1px solid var(--hair);border-radius:var(--r1);color:var(--text-dim);opacity:.6}
+.nv-lane.is-on{background:var(--accent);border-color:var(--accent);color:var(--ground);opacity:1}
+.nv-rr{margin:0;padding:var(--s2) var(--s4);background:var(--danger);border-radius:var(--r2);box-shadow:var(--shadow);color:var(--ground);font-family:var(--display);font-weight:700;font-size:var(--fs-20);letter-spacing:.02em}
+.nv-bar{position:absolute;left:var(--ml);right:var(--mr);bottom:var(--bot);padding:var(--s3) var(--s4);background:var(--ground);border:1px solid var(--hair);border-radius:var(--r3);box-shadow:var(--shadow);pointer-events:auto}
+.nv-bar{--cols:1.5fr 1fr 1fr}
+.nv-data{display:grid;grid-template-columns:var(--cols);gap:var(--s3);align-items:end}
+.nv-d:nth-child(2){justify-self:center}
+.nv-d:last-child{justify-self:end}
+.nv-d{display:flex;align-items:baseline;gap:var(--s1);margin:0;white-space:nowrap;font-family:var(--display);font-weight:700;color:var(--text-dim);font-size:var(--fs-14);font-variant-numeric:tabular-nums}
+.nv-d b{color:var(--text);font-size:var(--fs-28);line-height:1.1}
+.nv-arr b{font-size:var(--fs-40)}
+.nv-ctl{display:grid;grid-template-columns:var(--cols);gap:var(--s3);margin-top:var(--s3)}
+.nv-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;padding:var(--s1);background:var(--hair);border:1px solid var(--hair);border-radius:var(--r2);color:var(--text);font-family:var(--display);font-weight:700;font-size:var(--fs-14);letter-spacing:.02em;text-transform:uppercase;transition:transform var(--d-press) var(--ease),filter var(--d-press) var(--ease)}
+.nv-btn:active,.rc-tab:active{transform:scale(.97);filter:brightness(1.15)}
+.nv-btn.alert,.nv-btn[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--ground)}
+.nv-end{margin-left:var(--s2);background:none;border-color:var(--danger);color:var(--danger)}
+.nv-end.is-armed{background:var(--danger);color:var(--ground)}
+/* Arrival splash: the one authored moment */
+.nv-splash{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s6);overflow:hidden;padding:var(--s5);background:var(--ground);border:0;color:var(--text);font-family:var(--display);font-weight:700;pointer-events:auto;animation:nv-fade 700ms var(--ease)}
+.nv-band{position:relative;display:flex;align-items:center;justify-content:center;gap:var(--s3);width:140%;padding:var(--s5) 0;background:var(--accent);color:var(--ground);transform:rotate(-8deg);animation:nv-band 700ms var(--ease)}
+.nv-band::after{content:"";position:absolute;left:0;right:0;bottom:calc(-1 * var(--s5));height:var(--s2);background:var(--accent)}
+.nv-band .i{width:56px;height:56px;stroke-width:3}
+.nv-made{font-size:var(--fs-56);line-height:1;letter-spacing:.02em}
+.nv-place{max-width:100%;margin-top:var(--s5);font-size:var(--fs-40);line-height:1.1;overflow-wrap:anywhere}
+.nv-late{color:var(--text-dim);font-size:var(--fs-28)}
+.nv-splash:focus-visible{outline-offset:-8px}
+@keyframes nv-band{from{transform:translateX(-110%) rotate(-8deg)}}
+@keyframes nv-fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.nv-band,.rc-sk{animation:none}.nv-btn:active,.rc-tab:active{transform:none}}

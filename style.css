@@ -1,0 +1,112 @@
+/* Mission Map base: §8.2 tokens. Raw colour only inside :root. Route card + nav HUD live in nav.css. */
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(vendor/fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(vendor/fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(vendor/fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(vendor/fonts/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(vendor/fonts/barlow-latin-600-normal.woff2) format("woff2")}
+:root{
+--ground:#0B0F14;--panel:rgba(11,15,20,.96);--hair:rgba(255,255,255,.14);--text:#F4F6F8;--text-dim:#A9B3BF;--white:#FFFFFF;
+--accent:#F0599B;--route:#2478EA;--ok:#1C8456;--warn:#F5A623;--danger:#FF5A5F;
+--t-free:#2FBF71;--t-slow:#F5A623;--t-heavy:#E5484D;--t-closed:#7A1F2B;
+--display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--ui:Barlow,system-ui,sans-serif;--mono:ui-monospace,Menlo,monospace;
+--fs-12:.75rem;--fs-14:.875rem;--fs-17:1.0625rem;--fs-20:1.25rem;--fs-28:1.75rem;--fs-40:2.5rem;--fs-56:3.5rem;--fs-72:4.5rem;
+--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--r1:4px;--r2:8px;--r3:12px;
+--shadow:0 8px 24px rgba(0,0,0,.35);--pin-shadow:0 2px 6px rgba(0,0,0,.4);
+--ease:cubic-bezier(.16,1,.3,1);--ease-in:cubic-bezier(.4,0,1,1);--d-press:100ms;--d-state:200ms;--d-sheet:320ms;
+--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--bot:calc(var(--sab) + 24px);--ml:max(16px,env(safe-area-inset-left));--mr:max(16px,env(safe-area-inset-right));
+}
+@media (prefers-reduced-transparency:reduce){:root{--panel:var(--ground)}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ground);color:var(--text);font-family:var(--ui);font-weight:500;font-size:var(--fs-17);line-height:1.4;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+::selection{background:var(--accent);color:var(--ground)}
+:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.sprite{position:absolute;width:0;height:0}
+.nojs{position:fixed;inset:0;margin:0;padding:var(--s5)}
+.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#map{position:fixed;inset:0;height:100dvh;touch-action:none}
+.maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{padding-bottom:var(--sab)}
+#hud{position:fixed;inset:0;height:100dvh;pointer-events:none;z-index:5}
+#hud :is(button,input,a,.legend,.sheet,.tag,.toast){pointer-events:auto}
+/* HUD chrome */
+.top{position:absolute;top:0;left:0;right:0;height:calc(44px + var(--sat));padding:var(--sat) var(--mr) 0 var(--ml);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:var(--panel);border-bottom:1px solid var(--hair);font-family:var(--display);font-weight:700;font-size:var(--fs-17);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.lf{display:flex;align-items:center;gap:var(--s2)}
+.mid{text-decoration:underline 3px var(--accent);text-underline-offset:6px}
+.cnt{justify-self:end}
+.chip{padding:1px var(--s2);border:1px solid var(--warn);border-radius:999px;color:var(--warn);font-size:var(--fs-12);text-transform:uppercase}
+.tl{position:absolute;top:calc(52px + var(--sat));left:var(--ml);display:flex;flex-direction:column;align-items:flex-start;gap:var(--s2)}
+.legend{width:min(224px,calc(100vw - 32px));padding:var(--s1) 0;background:var(--panel);border:1px solid var(--hair);border-radius:var(--r2);box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:44px;padding:0 var(--s3);background:none;border:0;color:var(--text);text-align:left;font-family:var(--display);font-weight:700;font-size:var(--fs-14);letter-spacing:.02em;text-transform:uppercase}
+.row b{margin-left:auto;color:var(--accent);font-size:var(--fs-17);font-variant-numeric:tabular-nums}
+.row[aria-pressed=false]{color:var(--text-dim);text-decoration:line-through}
+.row[aria-pressed=false] b{color:var(--text-dim)}
+.plus,.btn,.ctl button,.sh button{min-height:44px;border:1px solid var(--hair);border-radius:var(--r2);color:var(--text);background:var(--panel);font-family:var(--display);font-weight:700;font-size:var(--fs-17);letter-spacing:.02em;text-transform:uppercase;transition:transform var(--d-press) var(--ease),filter var(--d-press) var(--ease)}
+.plus{width:44px;display:grid;place-items:center;background:var(--accent);border-color:var(--accent);color:var(--ground)}
+.ctl{position:absolute;right:var(--mr);bottom:calc(var(--sab) + 40px);display:flex;flex-direction:column;align-items:flex-end;gap:var(--s2)}
+.ctl button{display:flex;align-items:center;gap:var(--s2);padding:0 2px 0 var(--s3);font-size:var(--fs-14)}
+.ctl--top{top:calc(var(--sat) + 298px);bottom:auto;left:var(--ml);right:auto;align-items:flex-start}
+.ctl--top button{padding:0 var(--s3)}
+.ctl--top button:not(:first-child){border-color:var(--accent)}
+.key{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--hair);border-radius:50%;color:var(--text);font-family:var(--display);font-size:var(--fs-14)}
+.key .i{width:20px;height:20px}
+.ctl [aria-pressed=true] .key,.ctl .alert .key{background:var(--accent);border-color:var(--accent);color:var(--ground)}
+@media (hover:none){.key kbd{display:none}}
+@media (hover:hover){.key .i{display:none}}
+kbd{font-family:inherit;font-size:var(--fs-14)}
+.tag{position:absolute;left:var(--ml);bottom:calc(var(--sab) + 40px);max-width:calc(100vw - 200px);padding:var(--s2) var(--s4);background:var(--ok);color:var(--white);border-radius:var(--r1);font-family:var(--display);font-weight:700;font-size:var(--fs-17);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast{position:absolute;top:calc(56px + var(--sat));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:var(--s3) var(--s4);background:var(--panel);border:1px solid var(--hair);border-radius:var(--r2);box-shadow:var(--shadow);font-weight:600;font-size:var(--fs-14);z-index:4;animation:fade var(--d-state) var(--ease)}
+#hud[data-mode=nav] .toast{top:calc(var(--sat) + 216px)}
+#hud[data-mode=nav] :is(.top,.tl,.ctl){display:none}
+.sheet:focus{outline:0}
+#hud:has(.sheet:not([hidden])) :is(.ctl,.tag){visibility:hidden}
+@media (max-height:700px){#hud:has(.sheet:not([hidden])) .tl{visibility:hidden}}
+/* Sheet (card, lists, search, settings) */
+.sheet{position:absolute;left:var(--ml);right:var(--mr);bottom:var(--bot);max-height:72dvh;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--hair) transparent;padding:var(--s4);background:var(--panel);border:1px solid var(--hair);border-radius:var(--r3);box-shadow:var(--shadow);z-index:3;animation:up var(--d-sheet) var(--ease)}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
+.sh h2{margin:0;font-family:var(--display);font-weight:700;font-size:var(--fs-28);line-height:1.1}
+.sh button{width:44px;display:grid;place-items:center;background:none}
+.meta{margin:0 0 var(--s1);color:var(--text-dim)}
+.acts{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s4)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);padding:0 var(--s4);text-decoration:none}
+.btn--primary{background:var(--accent);border-color:var(--accent);color:var(--ground)}
+.btn--danger{border-color:var(--danger);color:var(--danger)}
+.btn:disabled{opacity:.4}
+@media (hover:hover){:is(.plus,.btn,.ctl button,.sh button,.rc-tab,.nv-btn):hover{filter:brightness(1.15)}}
+:is(.plus,.btn,.ctl button,.sh button):active{transform:scale(.97);filter:brightness(1.15)}
+:is(.row,.li):active{background:var(--hair)}
+.list{display:flex;flex-direction:column}
+.li{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:56px;padding:var(--s2) 0;background:none;border:0;border-top:1px solid var(--hair);color:var(--text);text-align:left;font-family:var(--ui);font-weight:500;font-size:var(--fs-17)}
+.li[aria-pressed=true]{color:var(--accent)}
+.li small{display:block;color:var(--text-dim);font-size:var(--fs-14)}
+.li b{font-family:var(--display);font-variant-numeric:tabular-nums}
+label{display:block;margin:var(--s3) 0 var(--s1);color:var(--text-dim);font-size:var(--fs-14)}
+input{width:100%;min-height:48px;padding:0 var(--s3);background:var(--ground);color:var(--text);border:1px solid var(--hair);border-radius:var(--r2);caret-color:var(--accent);font-family:var(--ui);font-weight:500;font-size:var(--fs-17)}
+input:focus-visible{border-color:var(--accent)}
+::placeholder{color:var(--text-dim)}
+.fld{display:flex;gap:var(--s2)}
+.fld input{flex:1;min-width:0}
+.msg:empty{min-height:0;margin:0}
+.msg{min-height:1.4em;margin:var(--s2) 0 0;color:var(--text-dim);font-size:var(--fs-14)}
+.sec{margin-top:var(--s4);padding-top:var(--s3);border-top:1px solid var(--hair)}
+/* Map pins (markup owned by map.js): .pin > span initials | svg.i */
+.pin{position:relative;display:grid;place-items:center;width:32px;height:32px;padding:0 0 6px;background:none;border:0;color:var(--ground);font-family:var(--display);font-weight:700;font-size:var(--fs-14);letter-spacing:.02em;cursor:pointer}
+.pin::before{content:"";position:absolute;left:3px;top:0;width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--accent);border:2px solid var(--ground);box-shadow:var(--pin-shadow)}
+.pin::after{content:"";position:absolute;inset:-6px}
+.pin>*{position:relative}
+.pin .i{width:16px;height:16px}
+.pin--side::before,.pin--place::before{background:var(--ground);border-color:var(--text)}
+.pin--main{color:var(--ground)}
+.pin--side,.pin--place{color:var(--accent)}
+.pin--icon{padding-bottom:0;color:var(--ground)}
+.pin--icon::before{inset:0;left:0;width:32px;height:32px;border-radius:var(--r2);transform:none;background:var(--text)}
+.pin--icon .i{width:20px;height:20px}
+.user-arrow{width:32px;height:32px;color:var(--accent);filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
+.user-arrow .i{width:100%;height:100%;fill:currentColor;stroke:var(--ground);stroke-width:2}
+.sel-ring{width:48px;height:48px;border:3px dashed var(--ground);border-radius:50%;pointer-events:none}
+/* Attribution stays visible (OSMF) but compact: one 12px line on the panel */
+.maplibregl-ctrl.maplibregl-ctrl-attrib{background:var(--panel);color:var(--text-dim);font-family:var(--display);font-weight:600;font-size:12px;letter-spacing:.02em;line-height:1.5;padding:0 var(--s2);border-radius:var(--r1) 0 0 0}
+.maplibregl-ctrl-attrib a{color:var(--text)}
+/* Motion: sheet travels, reduced-motion fades only */
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+@keyframes fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.sheet{animation-name:fade}*{transition-duration:1ms!important}:is(.plus,.btn,.ctl button,.sh button):active{transform:none}}
