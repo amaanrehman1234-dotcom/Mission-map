@@ -11,7 +11,7 @@
 --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--ui:Barlow,system-ui,sans-serif;--mono:ui-monospace,Menlo,monospace;
 --fs-12:.75rem;--fs-14:.875rem;--fs-17:1.0625rem;--fs-20:1.25rem;--fs-28:1.75rem;--fs-40:2.5rem;--fs-56:3.5rem;--fs-72:4.5rem;
 --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--r1:4px;--r2:8px;--r3:12px;
---shadow:0 8px 24px rgba(0,0,0,.35);--pin-shadow:0 2px 6px rgba(0,0,0,.4);
+--shadow:0 8px 24px rgba(0,0,0,.35);
 --ease:cubic-bezier(.16,1,.3,1);--ease-in:cubic-bezier(.4,0,1,1);--d-press:100ms;--d-state:200ms;--d-sheet:320ms;
 --sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--bot:calc(var(--sab) + 24px);--ml:max(16px,env(safe-area-inset-left));--mr:max(16px,env(safe-area-inset-right));
 }
@@ -89,21 +89,17 @@ input:focus-visible{border-color:var(--accent)}
 .msg:empty{min-height:0;margin:0}
 .msg{min-height:1.4em;margin:var(--s2) 0 0;color:var(--text-dim);font-size:var(--fs-14)}
 .sec{margin-top:var(--s4);padding-top:var(--s3);border-top:1px solid var(--hair)}
-/* Map pins (markup owned by map.js): .pin > span initials | svg.i */
-.pin{position:relative;display:grid;place-items:center;width:32px;height:32px;padding:0 0 6px;background:none;border:0;color:var(--ground);font-family:var(--display);font-weight:700;font-size:var(--fs-14);letter-spacing:.02em;cursor:pointer}
-.pin::before{content:"";position:absolute;left:3px;top:0;width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--accent);border:2px solid var(--ground);box-shadow:var(--pin-shadow)}
-.pin::after{content:"";position:absolute;inset:-6px}
-.pin>*{position:relative}
-.pin .i{width:16px;height:16px}
-.pin--side::before,.pin--place::before{background:var(--ground);border-color:var(--text)}
-.pin--main{color:var(--ground)}
-.pin--side,.pin--place{color:var(--accent)}
-.pin--icon{padding-bottom:0;color:var(--ground)}
-.pin--icon::before{inset:0;left:0;width:32px;height:32px;border-radius:var(--r2);transform:none;background:var(--text)}
-.pin--icon .i{width:20px;height:20px}
-.user-arrow{width:32px;height:32px;color:var(--accent);filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
+/* Map pins: blips are map-layer images (map.js/icons.js). Only the route-destination marker is DOM (.pin--main); no shadows/filters on map markers */
+.pin{position:relative;display:grid;place-items:center;width:32px;height:32px;padding:0 0 6px}
+.pin::before{content:"";position:absolute;left:3px;top:0;width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--accent);border:2px solid var(--ground)}
+.pin--main,.pin--side,.pin--icon,.pin--place{color:var(--accent)} /* kinds share the accent pin; only .pin--main is still DOM (route destination) */
+.user-arrow{width:32px;height:32px;color:var(--accent)}
 .user-arrow .i{width:100%;height:100%;fill:currentColor;stroke:var(--ground);stroke-width:2}
 .sel-ring{width:48px;height:48px;border:3px dashed var(--text);border-radius:50%;pointer-events:none}
+/* Place icon picker: 4x4 blips, cells >= 44 px */
+.picks{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s1);margin:var(--s3) 0}
+.pick{display:grid;justify-items:center;gap:2px;min-height:64px;padding:var(--s1) 0;background:none;border:2px solid transparent;border-radius:var(--r2);color:var(--text-dim);font-family:var(--display);font-weight:600;font-size:var(--fs-12);letter-spacing:.02em;text-transform:uppercase}
+.pick[aria-pressed=true]{border-color:var(--text);color:var(--text);background:var(--hair)}
 /* Attribution stays visible (OSMF) but compact: one 12px line on the panel */
 .maplibregl-ctrl.maplibregl-ctrl-attrib{background:var(--panel);color:var(--text-dim);font-family:var(--display);font-weight:600;font-size:12px;letter-spacing:.02em;line-height:1.5;padding:0 var(--s2);border-radius:var(--r1) 0 0 0}
 .maplibregl-ctrl-attrib a{color:var(--text)}

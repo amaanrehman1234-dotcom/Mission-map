@@ -1,22 +1,30 @@
 // User arrow, follow, nav camera, route layers. Map paint can't read CSS vars: tokens mirrored in C. Class: .user-arrow
-import { on, emit } from './bus.js'; import { fitRoute, token } from './map.js';
+import { on, emit } from './bus.js'; import { fitRoute, token } from './map.js'; import { dist } from './geom.js';
 const C = { route: '#B77CFF', casing: '#FFFFFF', done: '#7C8794', lvl: ['#2FBF71', '#F5A623', '#E5484D', '#7A1F2B'] };
 const FC = features => ({ type: 'FeatureCollection', features }), LS = (coordinates, properties = {}) => ({ type: 'Feature', properties, geometry: { type: 'LineString', coordinates } });
 const W = (n, m = n / 2) => ['interpolate', ['linear'], ['zoom'], 10, m, 16, n];
 const ROUTE = ['route-casing', 'route-line', 'route-done'];
 export function init(map) {
-  let fix, um, acc, arrow, cur, rd, follow = true, nav = false, first = true, hd = 0, rot = 0, prevI = 0;
+  let fix, um, acc, arrow, cur, rd, follow = true, nav = false, first = true, hd = 0, rot = 0, prevI = 0, lastC = null, lastH = 0, busy = 0, qt = 0, aw = 0, lastT = '';
   const ready = f => { try { f(); } catch { map.once('load', f); } };
   const show = (ids, v) => ids.forEach(id => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none'));
-  const cam = c => ({ center: c, duration: 300, ...(first && { zoom: Math.max(map.getZoom(), 15) }), ...(nav && { bearing: hd, pitch: 55, padding: { top: map.getContainer().clientHeight / 3 } }) });
+  const cam = c => ({ center: c, duration: 250, ...(first && { zoom: Math.max(map.getZoom(), 15) }), ...(nav && { bearing: hd, pitch: 55, padding: { top: map.getContainer().clientHeight / 3 } }) });
   const paint = () => {
     if (!fix) return;
     rot += ((hd - map.getBearing() - rot) % 360 + 540) % 360 - 180; // shortest turn, no 359->1 spin
     const mpp = 78271.517 * Math.cos(fix.lonlat[1] * Math.PI / 180) / 2 ** map.getZoom();
-    arrow.style.transform = `rotate(${rot}deg)`;
-    acc.style.width = acc.style.height = `${Math.max(24, 2 * (fix.acc || 0) / mpp)}px`;
+    const t = `rotate(${rot}deg)`, w = Math.round(Math.max(24, 2 * (fix.acc || 0) / mpp));
+    if (t !== lastT) arrow.style.transform = lastT = t; // only touch the DOM when it changed
+    if (w !== aw) acc.style.width = acc.style.height = `${aw = w}px`;
   };
-  const setFollow = v => { if (v !== follow) { follow = v; emit('follow:change', { on: v }); if (v && fix) map.easeTo(cam(fix.lonlat)); } };
+  // follow camera: skip moves < 3 m, one 250 ms ease at a time (latest target waits for it), no per-fix easeTo stacking
+  const glide = c => {
+    if (lastC && dist(lastC, c) < 3 && Math.abs(hd - lastH) < 2) return;
+    const w = busy - Date.now();
+    if (w > 0) { if (!qt) qt = setTimeout(() => { qt = 0; fix && follow && glide(fix.lonlat); }, w); return; }
+    lastC = c; lastH = hd; busy = Date.now() + 250; first = false; map.easeTo(cam(c));
+  };
+  const setFollow = v => { if (v !== follow) { follow = v; emit('follow:change', { on: v }); if (v && fix) { lastC = null; glide(fix.lonlat); } } };
   const setDone = n => map.getSource('done')?.setData(FC(cur && n > 0 ? [LS(cur.poly.slice(0, n + 1))] : []));
   const apply = () => { map.getSource('route')?.setData(rd || FC([])); setDone(0); show(ROUTE, rd); };
   ready(() => {
@@ -43,7 +51,7 @@ export function init(map) {
       }
       um.setLngLat(f.lonlat);
       paint();
-      if (follow && !(f.acc > 50)) { map.easeTo(cam(f.lonlat)); first = false; }
+      if (follow && !(f.acc > 50)) glide(f.lonlat);
     },
     setFollow,
     isFollow: () => follow,

@@ -1,9 +1,9 @@
 // HUD: legend, top bar, controls, sheet (card/list/search/settings), toast, street tag. DOM via textContent only.
 // h callbacks (all optional): onLayer(kind,on) onOther() onRecenter() on3D(on) onTour() onRoute(m) onClose()
-//  onSearch(q)->[{name,addr,lonlat,dist?}] onPick(cb(lonlat)) onSavePlace({name,lonlat}) onDest(r)
+//  onSearch(q)->[{name,addr,lonlat,dist?}] onPick(cb(lonlat)) onSavePlace({name,lonlat,cat}) onDest(r)
 //  getSettings() setSettings(patch) testKey()->{ok,status} authState()->'in'|'out'|'expired' signIn() signOut() clearAll()
 import { on } from './bus.js';
-import { etaMin } from './missions.js';
+import { etaMin, iconFor } from './missions.js'; import { CATS, KEYS as CK, blip } from './icons.js';
 export const fmtTime = (t) => { const d = new Date(t), h = d.getHours(); return `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
 export const fmtDist = (m) => { m = Math.round(m / 10) * 10; return m < 1000 ? `${m} m` : `${(m / 1000).toFixed(1)} km`; };
 export const fmtEta = (m) => `${etaMin(m)} min`;
@@ -88,8 +88,12 @@ export function initHUD(root, h = {}) {
     let sel = o.lonlat ? { name: o.name || '', lonlat: o.lonlat } : null;
     const [ql, q] = field('Search address or place', { type: 'search' }), [nl, nm] = field('Name', { type: 'text', maxlength: '60' });
     const res = $('div', 'list'), save = btn('btn btn--primary', 'Save place', () => {
-      call('onSavePlace', { name: nm.value.trim() || sel.name || 'Saved place', lonlat: sel.lonlat }); close(); toast('Place saved'); });
+      call('onSavePlace', { name: nm.value.trim() || sel.name || 'Saved place', lonlat: sel.lonlat, cat }); close(); toast('Place saved'); });
     save.disabled = !sel; nm.value = sel?.name || '';
+    let cat, tch = false; // icon picker: 16 category blips (constant markup from icons.js, no user text); auto-suggested from the name until the user taps one
+    const picks = $('div', 'picks', null, { role: 'group', 'aria-label': 'Icon' }), mark = (c) => { cat = c; for (const b of picks.children) b.setAttribute('aria-pressed', b.dataset.c === c); }, suggest = () => tch || mark(iconFor(nm.value));
+    for (const k of CK) { const b = btn('pick', null, () => { tch = true; mark(k); }, $('span', '', CATS[k].n)); b.dataset.c = k; b.insertAdjacentHTML('afterbegin', blip(k, { px: 36 })); picks.append(b); }
+    nm.oninput = suggest; suggest();
     let n = 0, dt; stop = () => { clearTimeout(dt); n++; }; // close(): no stray search
     const run = async () => {
       const id = ++n; res.replaceChildren($('p', 'meta', 'Searching…'));
@@ -97,14 +101,14 @@ export function initHUD(root, h = {}) {
       if (id !== n) return;
       res.replaceChildren(r ? (r.length ? rows(r.slice(0, 5), (it, b) => {
         if (o.dest) { call('onDest', it); close(); return; }
-        sel = it; nm.value = it.name; save.disabled = false; res.querySelectorAll('.li').forEach((x) => x.setAttribute('aria-pressed', x === b));
+        sel = it; nm.value = it.name; suggest(); save.disabled = false; res.querySelectorAll('.li').forEach((x) => x.setAttribute('aria-pressed', x === b));
       }) : $('p', 'meta', 'No matches.')) : $('p', 'meta', 'Search failed. Try again.'));
     };
     q.onkeydown = (e) => { if (e.key === 'Enter' && !o.dest) run(); };
     q.oninput = () => { if (!o.dest) return; clearTimeout(dt); n++; if (q.value.trim().length < 3) return res.replaceChildren(); dt = setTimeout(run, 300); }; // dest: typeahead, min 3 chars, 300ms debounce
     const pick = btn('btn', 'Pick on map', () => { close(); call('onPick', (lonlat) => showSearch({ lonlat })); });
     const acts = $('div', 'acts'); acts.append(pick, save);
-    open(o.dest ? 'Go to' : 'Add location', ql, res, !o.dest && nl, !o.dest && acts);
+    open(o.dest ? 'Go to' : 'Add location', ql, res, !o.dest && nl, !o.dest && picks, !o.dest && acts);
   }
   function showSettings() {
     const s = h.getSettings?.() || {}, msg = $('p', 'msg', null, { role: 'status' });

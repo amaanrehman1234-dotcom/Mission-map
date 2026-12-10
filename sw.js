@@ -1,10 +1,10 @@
 // v5 auto-update. Shell network-first (offline fallback); vendor/fonts/icons + map tiles cache-first; live APIs never cached.
 // Relative paths = works under a Pages subpath.
-const V = 'mm-20261210195644'; // deploy.sh bumps this (timestamp)
+const V = 'mm-20261210201942'; // deploy.sh bumps this (timestamp)
 const TILES = 'mm-tiles', CAP = 300;
 const SHELL = ['./', 'index.html', 'style.css', 'nav.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   ...['app', 'bus', 'map', 'navmap', 'calendar', 'auth', 'settings', 'missions', 'geocode', 'location', 'geom', 'route', 'nav',
-    'voice', 'hud', 'maneuvers', 'routecard', 'navhud'].map((n) => `js/${n}.js`), 'js/mapstyle.json',
+    'voice', 'hud', 'maneuvers', 'routecard', 'navhud', 'icons', 'overlays'].map((n) => `js/${n}.js`), 'js/mapstyle.json',
   'vendor/maplibre-gl.js', 'vendor/maplibre-gl.css', ...['condensed-latin-600', 'condensed-latin-700', 'latin-400', 'latin-500', 'latin-600']
     .map((n) => `vendor/fonts/barlow-${n}-normal.woff2`)];
 const BYPASS = /tomtom|google|photon|valhalla|osrm|gis\.toronto\.ca/; // live data: network only
