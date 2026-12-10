@@ -1,0 +1,40 @@
+{
+  "drive": {
+    "formatVersion": "0.0.12",
+    "routes": [{
+      "summary": {"lengthInMeters": 1000, "travelTimeInSeconds": 240, "trafficDelayInSeconds": 60, "trafficLengthInMeters": 400,
+        "departureTime": "2026-01-01T09:00:00-05:00", "arrivalTime": "2026-01-01T09:04:00-05:00",
+        "noTrafficTravelTimeInSeconds": 180, "historicTrafficTravelTimeInSeconds": 200, "liveTrafficIncidentsTravelTimeInSeconds": 240},
+      "legs": [{"summary": {"lengthInMeters": 1000, "travelTimeInSeconds": 240, "trafficDelayInSeconds": 60},
+        "points": [{"latitude": 43.6532, "longitude": -79.3832}, {"latitude": 43.6532, "longitude": -79.3798},
+                   {"latitude": 43.6532, "longitude": -79.379}, {"latitude": 43.6566, "longitude": -79.379}]}],
+      "sections": [
+        {"startPointIndex": 1, "endPointIndex": 3, "sectionType": "TRAFFIC", "simpleCategory": "JAM", "effectiveSpeedInKmh": 12, "delayInSeconds": 60, "magnitudeOfDelay": 2},
+        {"startPointIndex": 0, "endPointIndex": 3, "sectionType": "TRAVEL_MODE", "travelMode": "car"}
+      ],
+      "guidance": {"instructions": [
+        {"routeOffsetInMeters": 0, "travelTimeInSeconds": 0, "point": {"latitude": 43.6532, "longitude": -79.3832}, "pointIndex": 0, "instructionType": "LOCATION_DEPARTURE", "street": "Front St E", "maneuver": "DEPART", "message": "Leave from Front St E"},
+        {"routeOffsetInMeters": 600, "travelTimeInSeconds": 120, "point": {"latitude": 43.6532, "longitude": -79.379}, "pointIndex": 2, "instructionType": "TURN", "street": "Yonge St", "maneuver": "TURN_LEFT", "turnAngleInDecimalDegrees": -90, "message": "Turn left onto Yonge St"},
+        {"routeOffsetInMeters": 1000, "travelTimeInSeconds": 240, "point": {"latitude": 43.6566, "longitude": -79.379}, "pointIndex": 3, "instructionType": "LOCATION_ARRIVAL", "maneuver": "ARRIVE", "message": "You have arrived"}
+      ]}
+    }]
+  },
+  "walk": {
+    "formatVersion": "0.0.12",
+    "routes": [{
+      "summary": {"lengthInMeters": 900, "travelTimeInSeconds": 650, "trafficDelayInSeconds": 0, "noTrafficTravelTimeInSeconds": 650},
+      "legs": [{"points": [{"latitude": 43.6532, "longitude": -79.3832}, {"latitude": 43.6566, "longitude": -79.379}]}],
+      "sections": [],
+      "guidance": {"instructions": [
+        {"routeOffsetInMeters": 0, "point": {"latitude": 43.6532, "longitude": -79.3832}, "pointIndex": 0, "instructionType": "LOCATION_DEPARTURE", "maneuver": "DEPART", "message": "Head north"},
+        {"routeOffsetInMeters": 900, "point": {"latitude": 43.6566, "longitude": -79.379}, "pointIndex": 1, "instructionType": "LOCATION_ARRIVAL", "maneuver": "ARRIVE", "message": "You have arrived"}
+      ]}
+    }]
+  },
+  "search": {
+    "summary": {"query": "union station", "numResults": 1},
+    "results": [{"type": "POI", "id": "synthetic-1", "score": 5.0, "poi": {"name": "Union Station"},
+      "address": {"freeformAddress": "65 Front St W, Toronto, ON M5J 1E6", "municipality": "Toronto"},
+      "position": {"lat": 43.6453, "lon": -79.3806}}]
+  }
+}

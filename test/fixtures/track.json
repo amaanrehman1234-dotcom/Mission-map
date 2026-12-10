@@ -1,0 +1,16 @@
+{
+  "_note": "Synthetic GPS fixes, 1 Hz-ish. drive = along tomtom.json drive route; detour = ~60 m off route.",
+  "drive": [
+    {"lonlat": [-79.3832, 43.6532], "acc": 5, "speed": 0, "heading": 90, "t": 0},
+    {"lonlat": [-79.3815, 43.6532], "acc": 5, "speed": 12, "heading": 90, "t": 10000},
+    {"lonlat": [-79.3798, 43.6532], "acc": 5, "speed": 12, "heading": 90, "t": 20000},
+    {"lonlat": [-79.3790, 43.6538], "acc": 6, "speed": 10, "heading": 0, "t": 30000},
+    {"lonlat": [-79.3790, 43.6552], "acc": 5, "speed": 12, "heading": 0, "t": 40000},
+    {"lonlat": [-79.3790, 43.6566], "acc": 5, "speed": 12, "heading": 0, "t": 50000}
+  ],
+  "detour": [
+    {"lonlat": [-79.3798, 43.65374], "acc": 5, "speed": 12, "heading": 0, "t": 60000},
+    {"lonlat": [-79.3798, 43.65428], "acc": 5, "speed": 12, "heading": 0, "t": 65000},
+    {"lonlat": [-79.3798, 43.65482], "acc": 5, "speed": 12, "heading": 0, "t": 70000}
+  ]
+}

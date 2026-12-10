@@ -1,0 +1,14 @@
+{
+  "name": "mission-map",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\"",
+    "e2e": "playwright test --trace off",
+    "start": "python3 -m http.server 8000"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

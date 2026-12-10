@@ -1,0 +1,20 @@
+{
+  "kind": "calendar#events",
+  "summary": "Synthetic",
+  "timeZone": "America/Toronto",
+  "items": [
+    {"id": "evt1", "status": "confirmed", "summary": "Site visit", "location": "Union Station, Toronto",
+     "start": {"dateTime": "{{TODAY}}T09:00:00-05:00"}, "end": {"dateTime": "{{TODAY}}T10:00:00-05:00"}},
+    {"id": "evt2", "status": "confirmed", "summary": "Pick up supplies", "location": "100 Queen St W, Toronto, ON",
+     "start": {"dateTime": "{{TODAY}}T11:30:00-05:00"}, "end": {"dateTime": "{{TODAY}}T12:00:00-05:00"}},
+    {"id": "evt3_20260101T140000Z", "status": "confirmed", "summary": "Weekly crew standup",
+     "recurringEventId": "evt3", "location": "CN Tower, Toronto",
+     "start": {"dateTime": "{{TODAY}}T14:00:00-05:00"}, "end": {"dateTime": "{{TODAY}}T14:30:00-05:00"}},
+    {"id": "evt4", "status": "confirmed", "summary": "Dentist (all day hold)",
+     "start": {"date": "{{TODAY}}"}, "end": {"date": "{{TOMORROW}}"}},
+    {"id": "evt5", "status": "cancelled", "summary": "Cancelled lunch", "location": "St. Lawrence Market, Toronto",
+     "start": {"dateTime": "{{TODAY}}T12:30:00-05:00"}, "end": {"dateTime": "{{TODAY}}T13:30:00-05:00"}},
+    {"id": "evt6", "status": "confirmed", "summary": "Call with client <b>x</b>",
+     "start": {"dateTime": "{{TODAY}}T16:00:00-05:00"}, "end": {"dateTime": "{{TODAY}}T16:30:00-05:00"}}
+  ]
+}
